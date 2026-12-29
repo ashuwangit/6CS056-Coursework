@@ -12,6 +12,7 @@
         <a href="{{ route('dashboard') }}" class="text-xl font-bold">MealMood</a>
         <div class="flex items-center gap-4">
             @auth
+                <a href="{{ route('meals.index') }}">Meals</a>
                 @if (auth()->user()->isAdmin())
                     <a href="{{ route('admin') }}">Admin</a>
                 @endif

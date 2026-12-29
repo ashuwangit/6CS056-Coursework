@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\MealController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +16,7 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::view('/dashboard', 'dashboard')->name('dashboard');
+    Route::resource('meals', MealController::class);
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::view('/admin', 'admin')->middleware(EnsureUserIsAdmin::class)->name('admin');
 });
