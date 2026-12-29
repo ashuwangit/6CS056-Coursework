@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\RatingController;
 use App\Http\Controllers\DiscoverController;
 use App\Http\Controllers\MealController;
 use App\Http\Middleware\EnsureUserIsAdmin;
@@ -22,6 +23,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/discover/search', [DiscoverController::class, 'search'])->middleware('throttle:60,1')->name('discover.search');
     Route::post('/discover/save', [DiscoverController::class, 'save'])->name('discover.save');
     Route::resource('meals', MealController::class);
+    Route::post('/meals/{meal}/ratings', [RatingController::class, 'store'])->name('ratings.store');
+    Route::delete('/ratings/{rating}', [RatingController::class, 'destroy'])->name('ratings.destroy');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::view('/admin', 'admin')->middleware(EnsureUserIsAdmin::class)->name('admin');
 });

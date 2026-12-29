@@ -12,11 +12,16 @@ class MealController extends Controller
     {
         $query = Meal::with('mood', 'user')->latest();
 
-        if (! $request->user()->isAdmin()) {
-            $query->where('user_id', $request->user()->id);
+        $query->when($request->query('q'), fn ($q, $term) => $q->where('name', 'like', "%{$term}%"))
+            ->when($request->query('mood'), fn ($q, $mood) => $q->where('mood_id', $mood));
+
+        $meals = $query->simplePaginate(9)->withQueryString();
+
+        if ($request->boolean('partial')) {
+            return view('meals._cards', ['meals' => $meals]);
         }
 
-        return view('meals.index', ['meals' => $query->simplePaginate(9)]);
+        return view('meals.index', ['meals' => $meals, 'moods' => Mood::orderBy('name')->get()]);
     }
 
     public function create()
@@ -33,7 +38,6 @@ class MealController extends Controller
 
     public function show(Request $request, Meal $meal)
     {
-        $this->checkOwner($request, $meal);
 
         return view('meals.show', ['meal' => $meal]);
     }
