@@ -26,5 +26,15 @@ Route::middleware('auth')->group(function () {
     Route::post('/meals/{meal}/ratings', [RatingController::class, 'store'])->name('ratings.store');
     Route::delete('/ratings/{rating}', [RatingController::class, 'destroy'])->name('ratings.destroy');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-    Route::view('/admin', 'admin')->middleware(EnsureUserIsAdmin::class)->name('admin');
 });
+
+Route::middleware(['auth', EnsureUserIsAdmin::class])
+    ->prefix('admin')
+    ->controller(\App\Http\Controllers\AdminController::class)
+    ->group(function () {
+        Route::get('/', 'index')->name('admin');
+        Route::post('/moods', 'storeMood')->name('admin.moods.store');
+        Route::put('/moods/{mood}', 'updateMood')->name('admin.moods.update');
+        Route::delete('/moods/{mood}', 'destroyMood')->name('admin.moods.destroy');
+        Route::delete('/users/{user}', 'destroyUser')->name('admin.users.destroy');
+    });
